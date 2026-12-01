@@ -8,7 +8,7 @@ import { T, guide, kilderSide, omSide } from '../src/tekster.mjs';
 import { velgGarder, avstand } from '../src/gardsider.mjs';
 
 const DOMAIN = process.env.SITE_DOMAIN || 'neimenhalao.github.io';
-const BP = (process.env.BASE_PATH ?? (process.env.SITE_DOMAIN ? '' : '/slektsnavn')).replace(/\/$/, '');
+const BP = (process.env.BASE_PATH || (process.env.SITE_DOMAIN ? '' : '/slektsnavn')).replace(/\/$/, '');
 const NOINDEX = process.env.NOINDEX === '1';
 const GOAT = process.env.GOATCOUNTER || '';
 const OUT = process.env.OUT || 'dist';
@@ -336,7 +336,7 @@ ${kjente.length ? `<h2>${t.kjenteOverskrift(n.navn)}</h2>\n<ul class="kjente">${
 <li><a href="${SIDER.guide[sp]}">${t.navGuide}</a> – ${t.guideKort}</li>
 <li><a href="${daUrl(sp, 'lastname=' + encodeURIComponent(n.navn))}">${t.daEtternavn(n.navn)}</a></li>
 <li><a href="${daUrl(sp, 'domicile=' + encodeURIComponent(n.navn))}">${t.daBosted(n.navn)}</a></li>
-<li><a href="${ryghUrl(ryghForm)}">${t.ryghLenke(ryghForm)}</a>${ryghAntall ? ` (${t.ryghAntall(ryghAntall)})` : ''}</li>
+<li>${ryghAntall === 0 ? `<a href="${ryghUrl(n.navn.slice(0, 4) + '%')}">${t.ryghIngen(n.navn.slice(0, 4))}</a>` : `<a href="${ryghUrl(ryghForm)}">${t.ryghLenke(ryghForm)}</a>${ryghAntall ? ` (${t.ryghAntall(ryghAntall)})` : ''}`}</li>
 <li><a href="https://www.nb.no/search?q=${encodeURIComponent('"' + n.navn + '" bygdebok')}">${t.nbLenke(n.navn)}</a></li>
 </ul>
 </div>

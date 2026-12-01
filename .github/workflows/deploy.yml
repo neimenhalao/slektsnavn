@@ -31,6 +31,12 @@ jobs:
           BASE_PATH: ${{ vars.BASE_PATH }}
           NOINDEX: ${{ vars.NOINDEX }}
           GOATCOUNTER: ${{ vars.GOATCOUNTER }}
+      - name: Sjekk stiene i bygget (forhåndsvisning under /slektsnavn, eget domene under /)
+        run: |
+          if [ -z "$SITE_DOMAIN" ]; then grep -q 'href="/slektsnavn/css/stil.css' dist/index.html; else grep -q 'href="/css/stil.css' dist/index.html; fi
+          test -f dist/sok.json && test -f dist/data/kommuner.json
+        env:
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
       - name: Finn nye og endrede sider for IndexNow
         run: node tools/indexnow.mjs diff
         env:

@@ -44,8 +44,8 @@ Brukes av COO-ens daglige økt og av team som jobber med Slektsnavn. Hold dokume
 4. En gård teller som **samme navn** når skrivemåten gir samme nøkkel i `norm()`, eller bare har et retningsord i tillegg (Øvre Haugland, Haugland nordre). Bøyde former (Haug ~ Haugen) vises som «nesten samme navn» på kartet, men teller ikke.
 5. Krav for egen side: minst én Gard/Navnegard eller minst to Bruk med samme navn.
 6. Navn med samme nøkkel slås sammen til én side (Aas + Ås, Nygård + Nygaard + Nygard), slik at det ikke blir duplikatsider.
-7. **Manuell kontroll (2026-11-30):** alle navn med svak kobling (høyst én gård og fire bruk, 608 navn) og alle navn som ligner kjente utenlandske navn ble lest gjennom. 53 navn ble tatt ut (`UTELATT`): asiatiske navn som tilfeldigvis er like norske stedsnavn (Li, Le, Lee, Tang, Ho …), tyske, danske, engelske og svenske navn uten tydelig norsk gård (Lange, Møller, Bang, Riis, Nygren, Holmberg …) og fornavn/områdenavn (Nord, Bjørn, Roald, Romsdal). 70 navn som finnes både som norsk gård og som vanlig navn i Sverige, Danmark, Tyskland, Kina eller England har merknaden «kan ha annet opphav» (`ANDRE_LAND`).
-8. **Kontroll mot Rygh:** antall gårder med navnet i «Norske Gaardnavne» (UiO) er talt for hvert navn og vises som kontroll og lenke. Navn med 0 treff hos Rygh er enten nyere brukssnavn, finnmarksnavn (bind 18 er ikke med) eller skrevet annerledes. Se «Status» for tall.
+7. **Manuell kontroll (2026-11-30):** alle navn med svak kobling (høyst én gård og fire bruk, 608 navn) og alle navn som ligner kjente utenlandske navn ble lest gjennom. 53 SSB-navn ble tatt ut (`UTELATT`, 56 oppføringer): asiatiske navn som tilfeldigvis er like norske stedsnavn (Li, Le, Lee, Tang, Ho …), tyske, danske, engelske og svenske navn uten tydelig norsk gård (Lange, Møller, Bang, Riis, Nygren, Holmberg …) og fornavn/områdenavn (Nord, Bjørn, Roald, Romsdal). 60 navn som finnes både som norsk gård og som vanlig navn i Sverige, Danmark, Tyskland, Kina eller England har merknaden «kan ha annet opphav» (`ANDRE_LAND`).
+8. **Kontroll mot Rygh:** antall gårder med navnet i «Norske Gaardnavne» (UiO) er talt for hvert navn og vises som kontroll og lenke. Navn med 0 treff hos Rygh er enten nyere brukssnavn, finnmarksnavn (bind 18 er ikke med) eller skrevet annerledes. Resultat 2026-12-01: 1 713 av 2 237 navnesider (77 %) har treff hos Rygh. De 524 uten treff skyldes for det meste eldre skrivemåter hos Rygh (Egeland/Eigeland, Aarseth/Aarset, Norheim/Nordheim), navn som bare finnes som bruk (229 sider har ingen hovedgård) og Finnmark. Siden lenker da til et Rygh-søk på de fire første bokstavene. Neste forbedring: prøv eldre skrivemåter automatisk (backlogg).
 9. Navn som bare har bruk (ingen hovedgård) får merknaden «Bare mindre bruk».
 
 ### Gårdssider
@@ -82,10 +82,11 @@ Kort runde. Maks 1–2 vekstpunkter per dag; test før publisering.
 2. **Sogn og prestegjeld for gårdene** fra en åpen kilde (f.eks. Kartverkets/Geonorges kirkesogn-data hvis lisensen er åpen, eller matrikkelens gårdsnummer). Gir bedre gårdssider og veiviser.
 3. **Historisk utbredelse fra folketellingene 1801/1865/1910 som nytt signal i veiviseren** (`SIGNALER` i `site/js/finner.js`) og «hvor bodde de som het X i 1865?» på navnesidene. **Ikke start før lisensen for folketellingsdataene (Digitalarkivet/Histreg) er avklart.**
 4. **Flere gårdssider:** vurder grensen i `src/gardsider.mjs` (nå høyst tre hovedgårder per navn) når Search Console viser om gårdssidene får visninger.
-5. **Kjente amerikanske skrivemåter** (Hoagland, Rockne o.l.) fra en åpen kilde, i stedet for bare bokstavreglene.
-6. **Navn under 200 bærere:** SSB publiserer ikke disse åpent. Vurder om gårdsnavn uten SSB-tall kan få sider senere (bare med reelt innhold).
-7. **Engelsk innhold for norskamerikanere:** egen side «Norwegian surnames in America» (Olson/Olsen, farm names, Ellis Island) og om bygdelag i USA. Krever eierens ja før kontakt med bygdelag.
-8. **Utskrift som PDF-plakat** (forarbeid til print-on-demand, se `KOMMERSIALISERING.md`).
+5. **Rygh-kontroll med eldre skrivemåter** (e→ei, -seth→-set, nor→nord) for de 524 navnene uten treff.
+6. **Kjente amerikanske skrivemåter** (Hoagland, Rockne o.l.) fra en åpen kilde, i stedet for bare bokstavreglene.
+7. **Navn under 200 bærere:** SSB publiserer ikke disse åpent. Vurder om gårdsnavn uten SSB-tall kan få sider senere (bare med reelt innhold).
+8. **Engelsk innhold for norskamerikanere:** egen side «Norwegian surnames in America» (Olson/Olsen, farm names, Ellis Island) og om bygdelag i USA. Krever eierens ja før kontakt med bygdelag.
+9. **Utskrift som PDF-plakat** (forarbeid til print-on-demand, se `KOMMERSIALISERING.md`).
 
 ## Stoppregel og måling
 - **Måling etter 8–12 uker live** (fra domenet er koblet og indeksert): Search Console-visninger, klikk og antall indekserte sider (norsk og engelsk hver for seg), GoatCounter-sidevisninger, andel fra USA og sider per besøk.
@@ -95,5 +96,6 @@ Kort runde. Maks 1–2 vekstpunkter per dag; test før publisering.
 - Følger ellers COO.md: etter 90 dager live med under 3 000 visninger/mnd **og** ingen stigende trend i Search Console → stopp videre arbeid, la siden stå. Etter 6 måneder under 10 000/mnd → vurder å legge ned eller slå sammen.
 
 ## Status
-- **2026-12-01: Forhåndsvisning bygget på https://neimenhalao.github.io/slektsnavn/ (NOINDEX).** Tall: se under.
+- **2026-12-01: Forhåndsvisning publisert på https://neimenhalao.github.io/slektsnavn/ (NOINDEX).** Per språk: 2 237 navnesider (2 374 SSB-navn, noen skrivemåter samlet), 2 012 gårdssider, 35 navneleddsider, 345 kommunesider, oversikter (alle navn, navneledd, kommuner, gårder), veiledning, kilder, om og veiviser (noindex). Til sammen ca. 9 300 indekserbare sider på norsk og engelsk. 43 230 gårder og bruk på navnekartene. 1 043 navnesider har kjente avdøde personer fra Wikidata. 7 datatester grønne.
+- Søkeindeksen dekker alle 3 706 SSB-navn; navn uten side (239 farsnavn, 1 037 uten gård, 53 utelatt, 3 doble) får en forklaring i søket.
 - **Venter på:** eieren kjøper `slektsnavn.no`, DNS, GoatCounter og Search Console (se «Lansering»).
