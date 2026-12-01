@@ -7,7 +7,7 @@
   var EN = document.documentElement.lang === 'en';
   var T = EN ? {
     laster: 'Loading farms …', ingen: 'We have no page for this name, so the finder cannot help with it yet.', ukjent: 'We could not find the name. Check the spelling.',
-    alle: function (n, a) { return 'The map shows all ' + a + ' farms and holdings called ' + n + ' or almost the same. Answer the questions and press the button to narrow down.'; },
+    alle: function (n, a) { return (a === 1 ? 'The map shows the one farm called ' + n : 'The map shows all ' + a + ' farms and holdings called ' + n + ' or almost the same') + '. Answer the questions and press the button to narrow down.'; },
     tittel: function (n) { return 'Most likely farms to start with for ' + n; },
     forbehold: 'These are likely places to start searching, not a final answer. Many farms share the same name, and families moved. Confirm in censuses and church books.',
     gard: 'main farm', bruk: 'holding', gammel: 'old settlement', lign: 'almost the same name',
@@ -17,7 +17,7 @@
     del: 'Link to this result (surname, place and decade only):', kopier: 'Copy link', kopiert: 'Copied', skriv: 'Print the result', valgt: 'Place chosen on the map'
   } : {
     laster: 'Henter gårdene …', ingen: 'Vi har ingen side for dette navnet, så veiviseren kan ikke hjelpe med det ennå.', ukjent: 'Fant ikke navnet. Sjekk skrivemåten.',
-    alle: function (n, a) { return 'Kartet viser alle ' + a + ' gårder og bruk som heter ' + n + ' eller nesten det samme. Svar på spørsmålene og trykk på knappen for å snevre inn.'; },
+    alle: function (n, a) { return (a === 1 ? 'Kartet viser den ene gården som heter ' + n : 'Kartet viser alle ' + a + ' gårder og bruk som heter ' + n + ' eller nesten det samme') + '. Svar på spørsmålene og trykk på knappen for å snevre inn.'; },
     tittel: function (n) { return 'De mest sannsynlige gårdene å begynne med for ' + n; },
     forbehold: 'Dette er sannsynlige steder å begynne å lete, ikke en fasit. Mange gårder heter det samme, og familier flyttet. Bekreft i folketellinger og kirkebøker.',
     gard: 'hovedgård', bruk: 'bruk', gammel: 'gammel bosetning', lign: 'nesten samme navn',
