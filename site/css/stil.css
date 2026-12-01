@@ -70,7 +70,17 @@ main { padding-bottom: 3rem; }
 .ledd .del b { font-family: system-ui, sans-serif; font-size: 1.2rem; display: block; }
 .ledd .pluss { align-self: center; font-size: 1.4rem; color: var(--dempet); }
 
-.kart { height: 460px; border: 1px solid var(--linje); border-radius: var(--radius); background: #e8eef0; margin: 0.6rem 0; }
+.kart { height: 460px; height: clamp(460px, 72vh, 720px); border: 1px solid var(--linje); border-radius: var(--radius); background: #e8eef0; margin: 0.6rem 0; }
+/* Klynger (Leaflet.markercluster): ringen viser andelen gårder, bruk og lignende navn, tallet står på hvit bunn. */
+.klynge span { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 1px 4px #0007; }
+.klynge b { display: flex; align-items: center; justify-content: center; width: calc(100% - 12px); height: calc(100% - 12px); border-radius: 50%; background: #fff; color: #2b2118; font: 700 15px/1 system-ui, sans-serif; }
+.leaflet-cluster-anim .leaflet-marker-icon, .leaflet-cluster-anim .leaflet-marker-shadow { transition: transform 0.3s ease-out, opacity 0.3s ease-in; }
+.leaflet-cluster-spider-leg { transition: stroke-dashoffset 0.3s ease-out, stroke-opacity 0.3s ease-in; }
+.nummer-merke span { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 5px #000a; color: #fff; font: 700 16px/1 system-ui, sans-serif; }
+.kartknapp { background: #fff; border: 2px solid rgba(0, 0, 0, 0.2); border-radius: 4px; background-clip: padding-box; padding: 0.35rem 0.6rem; font: 600 14px/1.2 system-ui, sans-serif; color: #2b2118; cursor: pointer; }
+.kartknapp:hover { background-color: #f4f4f4; }
+.leaflet-control-layers label { font: 15px/1.5 system-ui, sans-serif; }
+.leaflet-tooltip.gardnavn { font: 700 15px/1.2 system-ui, sans-serif; color: #2b2118; padding: 3px 8px; }
 .tegnforklaring { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; font-size: 0.9rem; font-family: system-ui, sans-serif; margin: 0.3rem 0 0; padding: 0; list-style: none; }
 .prikk { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 0.35rem; border: 2px solid #fff; box-shadow: 0 0 0 1px #0004; }
 .prikk.g { background: var(--gard); }
@@ -129,8 +139,6 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 .resultater h3 { margin: 0 0 0.2rem; }
 .resultater p { margin: 0.2rem 0; }
 .lenker { font-size: 0.95rem; }
-.leaflet-tooltip.nummer { background: transparent; border: 0; box-shadow: none; color: #fff; font: 700 12px/1 system-ui, sans-serif; padding: 0; }
-.leaflet-tooltip.nummer::before { display: none; }
 details.boks summary { cursor: pointer; font-family: system-ui, sans-serif; }
 
 .bunn { border-top: 1px solid var(--linje); background: var(--flate); padding: 1.5rem 0 2rem; font-size: 0.9rem; color: var(--dempet); }
@@ -140,7 +148,7 @@ details.boks summary { cursor: pointer; font-family: system-ui, sans-serif; }
 @media (max-width: 640px) {
   :root { font-size: 112.5%; }
   h1, .helt h1 { font-size: 1.65rem; }
-  .kart { height: 360px; }
+  .kart { height: 65vh; height: 65svh; min-height: 340px; }
   .sok .rad { flex-direction: column; }
   .steg > li { padding-left: 2.8rem; }
 }
@@ -148,7 +156,7 @@ details.boks summary { cursor: pointer; font-family: system-ui, sans-serif; }
 @media print {
   :root { font-size: 11pt; }
   body { background: #fff; }
-  .topp nav, .sok, .knapper, .bunn nav, .hopp, .smuler, .leaflet-control-zoom, .ikke-utskrift { display: none !important; }
+  .topp nav, .sok, .knapper, .bunn nav, .hopp, .smuler, .leaflet-control-zoom, .leaflet-control-layers, .kartknapp, .ikke-utskrift { display: none !important; }
   .kun-utskrift { display: block; }
   .boks, .tall div, .tabell { border-color: #999; }
   .kart { height: 11cm; page-break-inside: avoid; }

@@ -14,6 +14,9 @@ const GOAT = process.env.GOATCOUNTER || '';
 const OUT = process.env.OUT || 'dist';
 const BASE = `https://${DOMAIN}${BP}`;
 const versjon = Date.now().toString(36);
+// Kartbibliotekene lastes bare på sider med kart. Faste versjoner med SRI.
+const LEAFLET_JS = '<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>\n';
+const KLYNGE_JS = '<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha256-Hk4dIpcqOSb0hZjgyvFOP+cEmDXUKKNE/tT542ZbNQg=" crossorigin=""></script>\n';
 
 const D = JSON.parse(await readFile('data/navn.json', 'utf8'));
 const SØK = JSON.parse(await readFile('data/sok.json', 'utf8'));
@@ -104,7 +107,7 @@ ${body}
 <nav aria-label="${t.bunnmeny}"><a href="${SIDER.forside[sp]}">${t.forside}</a><a href="${SIDER.alle[sp]}">${t.navAlle}</a><a href="${SIDER.veiviser[sp]}">${t.navVeiviser}</a><a href="${SIDER.guide[sp]}">${t.navGuide}</a><a href="${SIDER.kommuner[sp]}">${t.navKommuner}</a><a href="${SIDER.garder[sp]}">${t.navGarder}</a><a href="${SIDER.kilder[sp]}">${t.navKilder}</a><a href="${SIDER.om[sp]}">${t.navOm}</a>${altUrl ? `<a href="${altUrl}" hreflang="${andre}" lang="${andre}">${andre === 'en' ? 'English' : 'Norsk'}</a>` : ''}</nav>
 <p>${t.bunntekst}</p>
 </div></footer>
-${kart ? '<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>\n<script src="/js/kart.js?v=' + versjon + '"></script>\n' : ''}<script src="/js/sok.js?v=${versjon}" defer></script>
+${kart ? LEAFLET_JS + (kart === 'gard' ? '' : KLYNGE_JS) + '<script src="/js/kart.js?v=' + versjon + '"></script>\n' : ''}<script src="/js/sok.js?v=${versjon}" defer></script>
 </body>
 </html>`;
 }
@@ -566,7 +569,7 @@ async function gardside(G, sp) {
 ${nab.n.length ? `<p>${t.gardNatur(nab.n.slice(0, 6).map((x) => [x[0], t.naturType[x[1]] || x[1].toLowerCase(), km(x[2], sp)]))}</p>` : ''}
 <p>${nab.k ? t.gardKirke(nab.k[0], km(nab.k[1], sp)) : t.gardIngenKirke}</p>
 ${brukHer.length ? `<p>${t.gardBruk(G.s, brukHer.length)}</p>` : ''}
-<div id="kart" class="kart" role="region" aria-label="${t.kartEtikett(G.s)}"></div>
+<div id="kart" class="kart" data-modus="gard" role="region" aria-label="${t.kartEtikett(G.s)}"></div>
 <ul class="tegnforklaring"><li><span class="prikk g"></span>${esc(G.s)}</li><li><span class="prikk b"></span>${t.gardNaboer}</li></ul>
 <script type="application/json" id="kartdata">${JSON.stringify(punkter).replace(/</g, '\\u003c')}</script>
 <div class="knapper ikke-utskrift"><button class="knapp" type="button" onclick="window.print()">${t.skrivUt}</button><a class="knapp sekundar" href="${SIDER.veiviser[sp]}?n=${encodeURIComponent(hoved.navn)}">${t.navVeiviser}</a></div>
@@ -587,7 +590,7 @@ ${kjente.length ? `<h2>${t.kjenteOverskrift(hoved.navn)}</h2><ul class="kjente">
 </ul></div>
 <p class="liten">${t.gardKildelinje(SIDER.kilder[sp], STEMPEL)}</p>`;
   const ld = [smuler(smu), { '@context': 'https://schema.org', '@type': 'Place', name: G.s, geo: { '@type': 'GeoCoordinates', latitude: G.lat, longitude: G.lon }, containedInPlace: { '@type': 'AdministrativeArea', name: kn } }];
-  await write(side(sti), layout({ sp, title, description, sti, alt, body, ld, kart: true }), { alt });
+  await write(side(sti), layout({ sp, title, description, sti, alt, body, ld, kart: 'gard' }), { alt });
 }
 
 async function gardoversikt(sp) {
@@ -635,7 +638,7 @@ async function veiviser(sp) {
 <div id="v-resultat"></div>
 <details class="boks"><summary><b>${t.vModellOverskrift}</b></summary>${t.vModell}</details>`;
   const html = layout({ sp, title: t.veiviserTittel, description: t.veiviserBeskrivelse, sti, alt, body, ld: [smuler(smu)], noindex: true })
-    .replace('<script src="/js/sok.js', `<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>\n<script src="/js/finner.js?v=${versjon}" defer></script>\n<script src="/js/sok.js`)
+    .replace('<script src="/js/sok.js', `${LEAFLET_JS}${KLYNGE_JS}<script src="/js/kart.js?v=${versjon}"></script>\n<script src="/js/finner.js?v=${versjon}" defer></script>\n<script src="/js/sok.js`)
     .replace('<link rel="stylesheet" href="/css/stil.css', '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">\n<link rel="stylesheet" href="/css/stil.css');
   await write(side(sti), html, { sitemap: false });
 }

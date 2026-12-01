@@ -2,7 +2,8 @@
 // Poengmodellen er beskrevet på siden. Nye signaler (f.eks. utbredelse i folketellingene) legges inn i SIGNALER.
 (function () {
   var skjema = document.getElementById('veiviser');
-  if (!skjema || !window.L) return;
+  if (!skjema || !window.L || !window.SNKart) return;
+  var SN = window.SNKart;
   var BP = document.documentElement.getAttribute('data-bp') || '';
   var EN = document.documentElement.lang === 'en';
   var T = EN ? {
@@ -45,16 +46,21 @@
   var km = function (d) { return d < 1 ? Math.round(d * 1000) + ' m' : d.toLocaleString(EN ? 'en-US' : 'nb-NO', { maximumFractionDigits: d < 10 ? 1 : 0 }) + ' km'; };
 
   // Kart
-  var kart = L.map('kart', { preferCanvas: true, scrollWheelZoom: false }).setView([64.5, 12], 4);
-  L.tileLayer('https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png', { maxZoom: 18, attribution: '&copy; <a href="https://www.kartverket.no/">Kartverket</a>' }).addTo(kart);
-  var lag = L.layerGroup().addTo(kart), stedLag = L.layerGroup().addTo(kart);
+  // Kartet (grunnkart, lagvelger og klynger kommer fra kart.js). De nummererte toppresultatene ligger i et eget lag over klyngene.
+  var kartEl = document.getElementById('kart');
+  var kart = SN.lag(kartEl);
+  kart.createPane('topp').style.zIndex = 650;
+  var lag = L.markerClusterGroup ? SN.klynger().addTo(kart) : L.featureGroup().addTo(kart);
+  var toppLag = L.layerGroup().addTo(kart), stedLag = L.layerGroup().addTo(kart);
+  var utsnitt = null; // gjeldende utsnitt for «Tilbake til gårdene»
+  SN.heleLandet(kart, function (animer) { if (utsnitt) SN.vis(kart, utsnitt[0], utsnitt[1], animer); });
+  function visUtsnitt(pkt, maks) { utsnitt = [pkt, maks]; SN.nårSynlig(kartEl, function () { kart.invalidateSize(); SN.vis(kart, pkt, maks); }); }
   var klikkPunkt = null;
   kart.on('click', function (e) {
     klikkPunkt = [+e.latlng.lat.toFixed(3), +e.latlng.lng.toFixed(3)];
     var o = felt.sted.querySelector('option[value="p"]'); o.hidden = false; o.textContent = T.valgt;
     felt.sted.value = 'p'; visSted();
   });
-  document.getElementById('kart').addEventListener('click', function () { kart.scrollWheelZoom.enable(); }, { once: true });
 
   var sok = null, kommuner = null, data = null, dataNavn = '';
   function hentJson(u) { return fetch(BP + u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
@@ -80,13 +86,15 @@
   function visSted() {
     stedLag.clearLayers();
     var s = stedPunkt();
-    if (s) L.circleMarker(s.p, { radius: 10, color: '#0a4a7a', weight: 3, fillOpacity: 0.15 }).addTo(stedLag);
+    if (s) L.circleMarker(s.p, { radius: 10, color: '#0a4a7a', weight: 3, fillOpacity: 0.15, interactive: false }).addTo(stedLag);
   }
   felt.sted.addEventListener('change', visSted);
   document.querySelectorAll('input[name="u"]').forEach(function (r) { r.addEventListener('change', function () { $('v-utv').hidden = r.value !== 'ja' || !r.checked; }); });
 
   function typeTekst(k) { return k.indexOf('~') >= 0 ? T.lign : k[0] === 'B' ? T.bruk : k[0] === 'H' ? T.gammel : T.gard; }
-  function farge(k) { return k.indexOf('~') >= 0 ? '#2f6f8f' : k[0] === 'B' ? '#c0782f' : '#7a3b12'; }
+  function typeKode(k) { return k.indexOf('~') >= 0 ? 'l' : k[0] === 'B' ? 'b' : 'g'; }
+  function farge(k) { return SN.FARGE[typeKode(k)]; }
+  function prikk(g) { var kn = kommuner[g.knr] ? kommuner[g.knr][0] : ''; return SN.prikk(g.lat, g.lon, typeKode(g.k)).bindPopup(esc(g.s) + '<br>' + typeTekst(g.k) + ' – ' + esc(kn)); }
 
   function lastNavn(navn) {
     navn = navn.trim();
@@ -117,14 +125,10 @@
     });
   }
   function tegnAlle() {
-    lag.clearLayers();
-    var b = [];
-    data.gardar.forEach(function (g) {
-      var kn = kommuner[g.knr] ? kommuner[g.knr][0] : '';
-      L.circleMarker([g.lat, g.lon], { radius: 5, weight: 1, color: '#fff', fillColor: farge(g.k), fillOpacity: 0.8 }).bindPopup(esc(g.s) + '<br>' + typeTekst(g.k) + ' – ' + esc(kn)).addTo(lag);
-      b.push([g.lat, g.lon]);
-    });
-    if (b.length) kart.fitBounds(b, { padding: [20, 20], maxZoom: 11 });
+    lag.clearLayers(); toppLag.clearLayers();
+    lag.addLayers ? lag.addLayers(data.gardar.map(prikk)) : data.gardar.forEach(function (g) { prikk(g).addTo(lag); });
+    var b = data.gardar.map(function (g) { return [g.lat, g.lon]; });
+    if (b.length) visUtsnitt(SN.kjerne(b), 11);
   }
 
   // Signaler. Hver funksjon gir [poeng, grunn|null]. Legg til nye signaler her (f.eks. folketelling 1801/1865/1910).
@@ -174,15 +178,21 @@
 
   function visResultat() {
     var r = beregn(), ctx = r.ctx;
-    lag.clearLayers();
-    data.gardar.forEach(function (g) { L.circleMarker([g.lat, g.lon], { radius: 4, weight: 0, fillColor: '#8a8178', fillOpacity: 0.5 }).addTo(lag); });
+    // Resten av gårdene i klynger, toppresultatene som nummererte merker over klyngene (ikke klynget).
+    lag.clearLayers(); toppLag.clearLayers();
+    var resten = data.gardar.filter(function (g) { return r.valgt.indexOf(g) < 0; }).map(prikk);
+    lag.addLayers ? lag.addLayers(resten) : resten.forEach(function (m) { m.addTo(lag); });
     var b = [];
     r.valgt.forEach(function (g, i) {
-      L.circleMarker([g.lat, g.lon], { radius: 9, weight: 2, color: '#fff', fillColor: farge(g.k), fillOpacity: 1 }).bindTooltip(String(i + 1), { permanent: true, direction: 'center', className: 'nummer' }).addTo(lag);
+      var kn = kommuner[g.knr] ? kommuner[g.knr][0] : '';
+      L.marker([g.lat, g.lon], {
+        pane: 'topp', zIndexOffset: 1000 - i, title: (i + 1) + '. ' + g.s + (kn ? ', ' + kn : ''), alt: String(i + 1),
+        icon: L.divIcon({ className: 'nummer-merke', html: '<span style="background:' + farge(g.k) + '">' + (i + 1) + '</span>', iconSize: [32, 32] })
+      }).bindPopup('<b>' + (i + 1) + '. ' + esc(g.s) + '</b><br>' + typeTekst(g.k) + ' – ' + esc(kn)).addTo(toppLag);
       b.push([g.lat, g.lon]);
     });
     if (ctx.sted) b.push(ctx.sted.p);
-    if (b.length) kart.fitBounds(b, { padding: [30, 30], maxZoom: 12 });
+    if (b.length) visUtsnitt(b, 12);
     var pre = EN ? '/en/' : '/';
     var html = '<h2>' + esc(T.tittel(data.navn)) + '</h2><div class="merknad" role="note"><p>' + T.forbehold + '</p></div><ol class="resultater">';
     r.valgt.forEach(function (g) {
